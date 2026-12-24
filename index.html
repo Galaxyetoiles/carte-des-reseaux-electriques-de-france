@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Réseau électrique de France</title>
-<meta name="claude:search" content="Carte interactive du réseau électrique à haute tension de la France métropolitaine : lignes 400, 225 et 150 kV, liaisons à courant continu, postes et centrales nucléaires. On zoome, on filtre par tension, on choisit une région et on survole une ligne pour voir ses détails. Carte topographique claire avec panneau de légende.">
+<meta name="claude:search" content="Carte interactive du réseau électrique à haute tension de la France métropolitaine : lignes 400, 225 et 150 kV, liaisons à courant continu, postes, centrales nucléaires et toutes les communes. On cherche une ville ou un village, on zoome, on filtre par tension, on choisit une région et on survole une ligne pour voir ses détails. Carte topographique claire avec panneau de légende.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#0d1c24);--land:light-dark(#fbfbf2,#22333b);--out:light-dark(#e3e8dc,#17272f);--edge:light-dark(#b9bfae,#40545d);--ink:light-dark(#13242e,#eef4f2);--soft:light-dark(#485a63,#afc0c6);--bg:light-dark(#fff,#13242c);--v400:light-dark(#d01f2e,#ff6a6a);--v225:light-dark(#1668a8,#5fb4f2);--v150:light-dark(#8a5a00,#e0ae45);--dc:light-dark(#a3129a,#f08be6);--den:light-dark(#d9822b,#e08a35);--nuc:light-dark(#13242e,#ffe45c)}
@@ -19,6 +19,7 @@ label.t{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--ink)}
 label.t i{flex:none;width:32px;border-top:var(--w,3px) var(--st,solid) var(--c)}
 label.t i.dot{width:14px;height:14px;margin:0 9px;border:3px solid var(--c);border-radius:50%}
+label.t i.pt{width:8px;height:8px;margin:0 12px;background:var(--c)}
 label.t i.sq{height:16px;border:0;background:var(--c)}
 select{width:100%;font:inherit;min-height:44px;padding:8px;background:var(--bg);color:var(--ink);border:1px solid var(--soft);border-radius:4px}
 :focus-visible{outline:3px solid var(--dc);outline-offset:2px}
@@ -28,6 +29,11 @@ select{width:100%;font:inherit;min-height:44px;padding:8px;background:var(--bg);
 #z{position:absolute;right:14px;top:14px;display:grid;gap:6px}
 #z button{width:44px;height:44px;font:800 20px Overpass,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--soft);border-radius:4px;cursor:pointer}
 #tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 12px;font-size:14px;line-height:1.4;border-radius:4px;max-width:260px;white-space:pre-line;display:none}
+#lab{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#find{position:absolute;left:14px;top:14px;width:min(300px,calc(100% - 86px))}
+#q{width:100%;font:inherit;min-height:44px;padding:8px 12px;background:var(--bg);color:var(--ink);border:1px solid var(--soft);border-radius:4px}
+#res{list-style:none;margin:4px 0 0;padding:0;background:var(--bg);border:1px solid var(--soft);border-radius:4px;overflow:hidden}
+#res li{padding:9px 12px;min-height:44px;cursor:pointer;line-height:1.3}#res li[aria-selected=true],#res li:hover{background:var(--sea)}#res small{display:block}
 #load{position:absolute;inset:0;display:grid;place-items:center;font-weight:600}
 path{vector-effect:non-scaling-stroke}
 .hit path{fill:none;stroke:transparent;stroke-width:11px;cursor:pointer}
@@ -38,6 +44,8 @@ text{font-family:Overpass,sans-serif;font-weight:600;fill:var(--ink);paint-order
 @media(max-width:820px){main{display:block;height:auto}#map{height:68vh;min-height:400px}aside{padding:20px 16px 32px}}
 </style></head><body><main>
 <div id="map"><svg id="svg" role="img" aria-label="Carte des lignes à haute tension en France métropolitaine"></svg>
+<canvas id="lab"></canvas>
+<div id="find"><input id="q" type="search" autocomplete="off" placeholder="Chercher une ville, un village" aria-label="Chercher une ville ou un village" role="combobox" aria-expanded="false" aria-controls="res"><ul id="res" role="listbox" aria-label="Communes trouvées" hidden></ul></div>
 <div id="z"><button id="zin" aria-label="Zoomer">+</button><button id="zout" aria-label="Dézoomer">−</button><button id="z0" aria-label="Vue d’ensemble">⤢</button></div>
 <div id="tip"></div><div id="load" role="status">Chargement du réseau…</div></div>
 <aside><h1>Le réseau électrique à haute tension de la France</h1>
@@ -48,13 +56,13 @@ text{font-family:Overpass,sans-serif;font-weight:600;fill:var(--ink);paint-order
 <h2>Ce que la carte ne montre pas</h2>
 <p class="s">Les tracés 45, 63 et 90 kV ne sont pas disponibles dans les sources utilisées : leur longueur est donnée par département. Le réseau de distribution (Enedis et régies, 20 kV et 400 V), les réseaux propres à la Corse et l’outre-mer sont absents. La liaison Savoie-Piémont vers l’Italie manque aussi dans la source.</p>
 <h2>Sources</h2>
-<p class="s">Tracés et postes : © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), via <a href="https://zenodo.org/records/23896564">PyPSA-Eur 0.8</a>, novembre 2026 ; 150 kV : <a href="https://zenodo.org/records/18712831">extraction de février 2026</a>. Longueurs : <a href="https://odre.opendatasoft.com/explore/dataset/longueur-departement-circuit-file-pylone/">RTE, ODRÉ</a>. Centrales : powerplantmatching. Fonds : france-geojson, Natural Earth. Tracés simplifiés, à ne pas utiliser pour des travaux près des lignes.</p>
+<p class="s">Tracés et postes : © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), via <a href="https://zenodo.org/records/23896564">PyPSA-Eur 0.8</a>, novembre 2026 ; 150 kV : <a href="https://zenodo.org/records/18712831">extraction de février 2026</a>. Longueurs : <a href="https://odre.opendatasoft.com/explore/dataset/longueur-departement-circuit-file-pylone/">RTE, ODRÉ</a>. Centrales : powerplantmatching. Communes et populations : Etalab et Insee ; positions : GeoNames (CC BY 4.0) ou, pour la plupart des villages, centre du territoire communal. Fonds : france-geojson, Natural Earth. Tracés simplifiés, à ne pas utiliser pour des travaux près des lignes.</p>
 </aside></main>
 <script src="d3.min.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),nf=new Intl.NumberFormat('fr-FR'),svg=d3.select('#svg'),g=svg.append('g');
-const T=[['400','400 kV','--v400','--w:4px',1],['225','225 kV','--v225','--w:2px',1],['150','150 kV','--v150','--w:2px',1],['d','Courant continu (liaisons sous-marines et Espagne)','--dc','--w:3px;--st:dashed',1],['s','Postes 400 kV (et 225 kV en zoomant)','--v400','',1,'dot'],['n','Centrales nucléaires','--nuc','',1,'dot'],['p','Longueur du réseau 45 à 90 kV par département','--den','',0,'sq']];
+const T=[['400','400 kV','--v400','--w:4px',1],['225','225 kV','--v225','--w:2px',1],['150','150 kV','--v150','--w:2px',1],['d','Courant continu (liaisons sous-marines et Espagne)','--dc','--w:3px;--st:dashed',1],['s','Postes 400 kV (et 225 kV en zoomant)','--v400','',1,'dot'],['n','Centrales nucléaires','--nuc','',1,'dot'],['v','Villes et villages (zoomez pour tous les voir)','--ink','',1,'dot pt'],['p','Longueur du réseau 45 à 90 kV par département','--den','',0,'sq']];
 $('tog').innerHTML=T.map(([k,n,c,w,o,q])=>`<label class="t"><input type="checkbox" id="t-${k}" ${o?'checked':''}><i class="${q||''}" style="--c:var(${c});${w}"></i>${n}</label>`).join('');
 // nom, lon, lat, GW nets, réacteurs, côté de l'étiquette
 const NUC=[['Tricastin',4.7311,44.3311,3.8,4,-1],['Saint-Laurent',1.5783,47.7197,1.9,2,-1],['Saint-Alban',4.7554,45.4043,2.8,2,-1],['Penly',1.2107,49.9764,2.8,2,1],['Paluel',.6354,49.8582,5.5,4,-1],['Gravelines',2.1332,51.0141,5.7,6,1],['Golfech',.8443,44.106,2.7,2,-1],['Dampierre',2.5185,47.7321,3.7,4,1],['Cruas',4.7546,44.6325,3.8,4,1],['Civaux',.6582,46.4555,3.1,2,1],['Chooz',4.7872,50.0901,3.1,2,-1],['Chinon',.1656,47.2254,3.8,4,-1],['Cattenom',6.2169,49.416,5.4,4,-1],['Bugey',5.2706,45.7973,3.7,4,1],['Blayais',-.6932,45.256,3.8,4,-1],['Belleville',2.875,47.5103,2.7,2,1],['Nogent',3.5181,48.5171,2.7,2,1],['Flamanville',-1.8823,49.5366,4.4,3,-1]];
@@ -65,8 +73,9 @@ const seg=P=>'M'+P.map(p=>proj(p).map(v=>v.toFixed(2)).join()).join('L');
 const poly=G=>(G.type==='Polygon'?[G.coordinates]:G.coordinates).map(p=>p.map(r=>seg(r)+'Z').join('')).join('');
 const layer=n=>g.append('g').attr('class',n);
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let tr=d3.zoomIdentity,towns=[],sel=null,raf=0;
 let k=1,W=800,H=800,cur='France',regs={},box={};
-const zoom=d3.zoom().scaleExtent([.3,40]).on('zoom',e=>{g.attr('transform',e.transform);if(e.transform.k!==k){k=e.transform.k;scale()}});
+const zoom=d3.zoom().scaleExtent([.3,150]).on('zoom',e=>{tr=e.transform;ask();g.attr('transform',e.transform);if(e.transform.k!==k){k=e.transform.k;scale()}});
 svg.call(zoom).on('dblclick.zoom',null);
 function scale(){
   const f=k/base();
@@ -81,17 +90,63 @@ function go(n,ms){const b=box[n];if(!b)return;const s=.94*Math.min(W/(b[2]-b[0])
   (ms&&!matchMedia('(prefers-reduced-motion:reduce)').matches?svg.transition().duration(ms):svg).call(zoom.transform,t)}
 function bounds(G,b=[1e9,1e9,-1e9,-1e9]){for(const p of(G.type==='Polygon'?[G.coordinates]:G.coordinates))for(const q of p[0]){const[x,y]=proj(q);b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y)}return b}
 function tip(e,s){const t=$('tip');if(!s){t.style.display='none';return}t.textContent=s;t.style.display='block';const[x,y]=d3.pointer(e,$('map'));t.style.left=Math.max(4,Math.min(x+14,W-t.offsetWidth-6))+'px';t.style.top=(y+t.offsetHeight+24>H?y-t.offsetHeight-12:y+16)+'px'}
-const show=()=>T.forEach(([q])=>g.selectAll('.L'+q).attr('display',$('t-'+q).checked?null:'none'));
+const show=()=>{T.forEach(([q])=>g.selectAll('.L'+q).attr('display',$('t-'+q).checked?null:'none'));ask()};
 function stats(){const r=regs[norm(cur)],V=[['400','400 kV','--v400'],['225','225 kV','--v225'],['150','150 kV','--v150'],['90','90 kV','--den'],['63','63 kV','--den'],['45','45 kV','--den'],['COURANT CONTINU','Continu','--dc']];
   $('tot').textContent=r?nf.format(r.sum)+' km':'Pas de donnée RTE';
   $('bars').innerHTML=r?V.map(([q,n,c])=>`<div class="bar"><span>${n}</span><span><b style="--c:var(${c});width:${r.km[q]?Math.max(1,100*r.km[q]/r.max):0}%"></b></span><span>${nf.format(r.km[q]||0)} km</span></div>`).join(''):''}
-const size=()=>{W=$('map').clientWidth;H=$('map').clientHeight};
+const size=()=>{W=$('map').clientWidth;H=$('map').clientHeight;const c=$('lab'),r=devicePixelRatio||1;c.width=W*r;c.height=H*r;ask()};
+function ask(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;labels()})}
+// Les communes sont triées par population : les plus grandes prennent la place en premier, les autres apparaissent en zoomant.
+function labels(){
+  const c=$('lab').getContext('2d'),r=devicePixelRatio||1;
+  c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,W,H);
+  const f=tr.k/base(),on=$('t-v').checked,cell=48,grid=new Map(),col=v=>{const e=$('lab');e.style.color=`var(${v})`;return getComputedStyle(e).color},ink=col('--ink'),land=col('--land'),mark=col('--dc');
+  const near=(b,fn)=>{for(let i=Math.floor(b[0]/cell);i<=Math.floor(b[2]/cell);i++)for(let j=Math.floor(b[1]/cell);j<=Math.floor(b[3]/cell);j++)if(fn(i+','+j))return true;return false};
+  const put=b=>{near(b,q=>{grid.has(q)?grid.get(q).push(b):grid.set(q,[b])})};
+  const busy=b=>near(b,q=>(grid.get(q)||[]).some(a=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]));
+  if($('t-n').checked)for(const d of NUC){const[x,y]=tr.apply(proj([d[1],d[2]])),w=W<560&&f<1.6?0:d[0].length*8+12;put(d[5]>0?[x-9,y-10,x+9+w,y+10]:[x-9-w,y-10,x+9,y+10])}
+  const pad=f<2?26:f<5?14:f<12?7:3,min=f<1.5?(W<560?250000:90000):f<2.5?30000:f<4?10000:f<7?2500:f<12?400:0,dots=f>=6;
+  c.textBaseline='middle';c.lineJoin='round';
+  const draw=(t,s,force)=>{const x=t.x*tr.k+tr.x,y=t.y*tr.k+tr.y;if(x<-20||y<-10||x>W+20||y>H+10)return;
+    if(dots&&on||force){c.fillStyle=force?mark:ink;c.globalAlpha=force?1:.55;c.beginPath();c.arc(x,y,force?6:t.p>20000?2.6:1.5,0,7);c.fill();c.globalAlpha=1}
+    if(!force&&(!on||t.p<min))return;
+    c.font=`600 ${s}px Overpass,sans-serif`;const w=c.measureText(t.n).width,o=force?10:5;
+    for(const x0 of[x+o,x-o-w]){const m=t.p>300000?1:pad,b=[x0-m,y-s/2-m/2,x0+w+m,y+s/2+m/2];
+      if(!force&&busy(b))continue;
+      put([Math.min(x0,x-3),y-s/2-1,Math.max(x0+w,x+3),y+s/2+1]);
+      if(!dots&&!force){c.fillStyle=ink;c.beginPath();c.arc(x,y,2.2,0,7);c.fill()}
+      c.strokeStyle=land;c.lineWidth=3.5;c.strokeText(t.n,x0,y);c.fillStyle=ink;c.fillText(t.n,x0,y);return}};
+  if(sel)draw(sel,16,true);
+  for(const t of towns){if(t===sel)continue;if(!dots&&t.p<min)break;draw(t,t.p>100000?15:t.p>10000?14:13)}
+}
+let found=[],pick=-1;
+function find(){
+  const q=clean($('q').value);found=[];pick=0;
+  if(q.length>1){const a=[],b=[],c=[];for(const t of towns){if(t.s===q)a.push(t);else if(t.s.startsWith(q))b.push(t);else if(c.length<8&&t.s.includes(' '+q))c.push(t)}found=[...a,...b,...c].slice(0,W<560?5:8)}
+  list(q.length>1);
+}
+function list(open){
+  $('res').replaceChildren(...found.map((t,i)=>{const l=document.createElement('li'),s=document.createElement('small');l.id='res-'+i;l.setAttribute('role','option');l.setAttribute('aria-selected',i===pick);l.textContent=t.n;s.textContent=`${deps[t.d]||t.d} (${t.d}), ${nf.format(t.p)} habitant${t.p>1?'s':''}`;l.append(s);l.onpointerdown=e=>e.preventDefault();l.onclick=()=>choose(t);return l}));
+  if(open&&!found.length){const l=document.createElement('li');l.textContent=towns.length?'Aucune commune trouvée':'Chargement des communes…';$('res').append(l)}
+  $('res').hidden=!open;$('q').setAttribute('aria-expanded',open);
+  if(open&&found.length)$('q').setAttribute('aria-activedescendant','res-'+pick);else $('q').removeAttribute('aria-activedescendant');
+}
+function choose(t){sel=t;$('q').value=t.n;list(false);const s=base()*14,z=d3.zoomIdentity.translate(W/2-s*t.x,H/2-s*t.y).scale(s);
+  (matchMedia('(prefers-reduced-motion:reduce)').matches?svg:svg.transition().duration(900)).call(zoom.transform,z);ask()}
+const clean=s=>norm(s.replace(/œ/gi,'oe')).replace(/[^a-z0-9]+/g,' ').trim().replace(/^st /,'saint ').replace(/^ste /,'sainte ');
+const deps={};
+$('q').oninput=()=>{if(!$('q').value){sel=null;ask()}find()};
+$('q').onfocus=()=>{if($('q').value&&!sel)find()};
+$('q').onblur=()=>list(false);
+$('q').onkeydown=e=>{if(e.key==='Escape')return list(false);if($('res').hidden||!found.length)return;
+  if(e.key==='Enter'){e.preventDefault();choose(found[pick])}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();pick=(pick+(e.key==='ArrowDown'?1:-1)+found.length)%found.length;list(true)}};
 fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(D=>{
   const by=t=>D.filter(d=>d.t===t);
   layer('c').selectAll('path').data(by('c')).join('path').attr('d',d=>poly(d.geo)).attr('fill','var(--out)').attr('stroke','var(--edge)').attr('stroke-width',1);
-  const deps=by('p'),mx=d3.max(deps,d=>d.km);
-  layer('dep').selectAll('path').data(deps).join('path').attr('d',d=>poly(d.geo)).attr('fill','var(--land)').attr('stroke','var(--edge)').attr('stroke-width',.5);
-  layer('Lp').selectAll('path').data(deps).join('path').attr('d',d=>poly(d.geo)).attr('fill','var(--den)').attr('fill-opacity',d=>d.km?.08+.8*d.km/mx:0).on('pointermove',(e,d)=>tip(e,d.name+'\n'+(d.km==null?'Pas de donnée RTE':nf.format(d.km)+' km de circuits 45 à 90 kV'))).on('pointerleave',()=>tip());
+  const dp=by('p'),mx=d3.max(dp,d=>d.km);for(const d of dp)deps[d.c]=d.name;
+  layer('dep').selectAll('path').data(dp).join('path').attr('d',d=>poly(d.geo)).attr('fill','var(--land)').attr('stroke','var(--edge)').attr('stroke-width',.5);
+  layer('Lp').selectAll('path').data(dp).join('path').attr('d',d=>poly(d.geo)).attr('fill','var(--den)').attr('fill-opacity',d=>d.km?.08+.8*d.km/mx:0).on('pointermove',(e,d)=>tip(e,d.name+'\n'+(d.km==null?'Pas de donnée RTE':nf.format(d.km)+' km de circuits 45 à 90 kV'))).on('pointerleave',()=>tip());
   const R=by('R');layer('reg').selectAll('path').data(R).join('path').attr('d',d=>poly(d.geo)).attr('fill','none').attr('stroke','var(--soft)').attr('stroke-width',1).attr('pointer-events','none');
   const hl=g.append('path').attr('class','hl');
   const L=by('l'),dd=by('d');for(const x of[...L,...dd])x.p=seg(x.g);
@@ -109,7 +164,10 @@ fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(D=>{
   for(const r of R){box[r.name]=bounds(r.geo);box.France=bounds(r.geo,box.France)}
   for(const q of['France',...R.map(r=>r.name).sort((a,b)=>a.localeCompare(b,'fr'))])$('reg').add(new Option(q==='France'?'France entière':q,q));
   $('load').hidden=true;size();show();stats();go('France');scale();
-  const ro=new ResizeObserver(()=>{size();go(cur);scale()});ro.observe($('map'));
+  let w0=W;const ro=new ResizeObserver(()=>{size();if(W!==w0){w0=W;go(cur)}scale()});ro.observe($('map'));
+  document.fonts?.ready.then(ask);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',ask);
+  const mo=new MutationObserver(ask);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  fetch('communes.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(C=>{towns=C.map(([n,d,p,x,y])=>{const q=proj([x,y]);return{n,d,p,x:q[0],y:q[1],s:clean(n)}});ask();if(document.activeElement===$('q'))find()}).catch(()=>{$('q').disabled=true;$('q').placeholder='Communes non chargées'});
 }).catch(()=>{$('load').textContent='Les données n’ont pas pu être chargées. Rechargez la page.'});
 $('reg').onchange=e=>{cur=e.target.value;stats();go(cur,700)};
 $('tog').onchange=show;

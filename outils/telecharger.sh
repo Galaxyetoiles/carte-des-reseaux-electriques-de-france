@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Télécharge les sources puis régénère data.json. Usage : outils/telecharger.sh
+# Télécharge les sources puis régénère data.json et communes.json. Usage : outils/telecharger.sh
 set -euo pipefail
 racine=$(cd "$(dirname "$0")/.." && pwd)
 d=$racine/sources
-mkdir -p "$d"/{osm,gb,npm}
+mkdir -p "$d"/{osm,gb,npm,decoupage}
 get(){ curl -fsSL -o "$1" "$2"; }
 raw=https://raw.githubusercontent.com
 get "$d/regions.geojson" $raw/gregoiredavid/france-geojson/master/regions-version-simplifiee.geojson
@@ -13,4 +13,8 @@ get "$d/longueurs.json" https://odre.opendatasoft.com/api/explore/v2.1/catalog/d
 for f in lines links buses; do get "$d/osm/$f.csv" https://zenodo.org/api/records/23896564/files/$f.csv/content; done
 for f in lines buses; do get "$d/gb/$f.csv" https://zenodo.org/api/records/18712831/files/$f.csv/content; done
 curl -fsSL https://registry.npmjs.org/world-atlas/-/world-atlas-2.0.2.tgz | tar xz -C "$d/npm" package/countries-50m.json
+get "$d/communes.geojson" $raw/gregoiredavid/france-geojson/master/communes.geojson
+curl -fsSL https://registry.npmjs.org/@etalab/decoupage-administratif/-/decoupage-administratif-6.1.0.tgz | tar xz -C "$d/decoupage" --strip-components=2 package/data/communes.json
+curl -fsSL https://registry.npmjs.org/all-the-cities/-/all-the-cities-3.1.0.tgz | tar xz -C "$d" --strip-components=1 package/cities.pbf
 python3 "$racine/outils/build.py" "$d" "$racine/data.json"
+python3 "$racine/outils/communes.py" "$d" "$racine/communes.json"
