@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Réseau électrique de France</title>
-<meta name="claude:search" content="Carte interactive du réseau électrique à haute tension de la France métropolitaine : lignes 400, 225 et 150 kV, liaisons à courant continu, postes, centrales nucléaires et toutes les communes. On cherche une ville ou un village, on zoome, on filtre par tension, on choisit une région et on survole une ligne pour voir ses détails. Carte topographique claire avec panneau de légende.">
+<meta name="claude:search" content="Carte interactive du réseau électrique à haute tension de la France métropolitaine : lignes 400, 225 et 150 kV, liaisons à courant continu, postes, toutes les communes et les centrales de plus de 1 MW (nucléaire, hydraulique, thermique, éolien, solaire, stockage) avec leur état et leur production. On cherche une commune ou une centrale, on clique dessus, on zoome, on filtre par tension, on choisit une région et on survole une ligne pour voir ses détails. Carte topographique claire avec panneau de légende.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#0d1c24);--land:light-dark(#fbfbf2,#22333b);--out:light-dark(#e3e8dc,#17272f);--edge:light-dark(#b9bfae,#40545d);--ink:light-dark(#13242e,#eef4f2);--soft:light-dark(#485a63,#afc0c6);--bg:light-dark(#fff,#13242c);--v400:light-dark(#d01f2e,#ff6a6a);--v225:light-dark(#1668a8,#5fb4f2);--v150:light-dark(#8a5a00,#e0ae45);--dc:light-dark(#a3129a,#f08be6);--den:light-dark(#d9822b,#e08a35);--nuc:light-dark(#13242e,#ffe45c)}
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#0d1c24);--land:light-dark(#fbfbf2,#22333b);--out:light-dark(#e3e8dc,#17272f);--edge:light-dark(#b9bfae,#40545d);--ink:light-dark(#13242e,#eef4f2);--soft:light-dark(#485a63,#afc0c6);--bg:light-dark(#fff,#13242c);--v400:light-dark(#d01f2e,#ff6a6a);--v225:light-dark(#1668a8,#5fb4f2);--v150:light-dark(#8a5a00,#e0ae45);--dc:light-dark(#a3129a,#f08be6);--den:light-dark(#d9822b,#e08a35);--nuc:light-dark(#13242e,#ffe45c);--hy:light-dark(#00807c,#3fd0c6);--th:light-dark(#5a5450,#b9aea6);--bi:light-dark(#4c7d0a,#a5d14c);--eo:light-dark(#6d4bc0,#b49cff);--so:light-dark(#b87900,#ffc93c);--sto:light-dark(#c2417c,#ff94bf);--au:light-dark(#7a5a3a,#d0a987)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
@@ -34,6 +34,13 @@ select{width:100%;font:inherit;min-height:44px;padding:8px;background:var(--bg);
 #q{width:100%;font:inherit;min-height:44px;padding:8px 12px;background:var(--bg);color:var(--ink);border:1px solid var(--soft);border-radius:4px}
 #res{list-style:none;margin:4px 0 0;padding:0;background:var(--bg);border:1px solid var(--soft);border-radius:4px;overflow:hidden}
 #res li{padding:9px 12px;min-height:44px;cursor:pointer;line-height:1.3}#res li[aria-selected=true],#res li:hover{background:var(--sea)}#res small{display:block}
+label.t b{flex:none;width:22px;height:22px;margin:0 5px;border-radius:50%;background:var(--c);color:var(--bg);font-size:13px;line-height:23px;text-align:center}
+.et{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:6px 10px;font-size:15px;align-items:center;margin:12px 0}.et svg{width:22px;height:22px;margin:0 5px;cursor:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 0 6px 14px;text-align:right;border-bottom:1px solid var(--edge);font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left;padding-left:0}th{font-weight:600;color:var(--soft)}
+#card{position:absolute;left:14px;bottom:14px;width:min(360px,calc(100% - 28px));max-height:62%;overflow-y:auto;background:var(--bg);border:1px solid var(--soft);border-radius:4px;padding:16px}
+#card h2{margin:0 44px 2px 0;font-size:21px;line-height:1.15}#card button{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;color:var(--ink);font:800 20px Overpass,sans-serif;cursor:pointer}
+#card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:10px 0 0;font-size:15px}dt{color:var(--soft)}dd{margin:0;text-align:right;font-weight:600}
+.gr{display:grid;grid-template-columns:86px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:14px;margin-top:5px}.gr i{display:block;height:10px;background:var(--c)}.gr span:last-child{text-align:right}.gr .no{grid-column:2/4;text-align:left!important;color:var(--soft)}
 #load{position:absolute;inset:0;display:grid;place-items:center;font-weight:600}
 path{vector-effect:non-scaling-stroke}
 .hit path{fill:none;stroke:transparent;stroke-width:11px;cursor:pointer}
@@ -45,24 +52,38 @@ text{font-family:Overpass,sans-serif;font-weight:600;fill:var(--ink);paint-order
 </style></head><body><main>
 <div id="map"><svg id="svg" role="img" aria-label="Carte des lignes à haute tension en France métropolitaine"></svg>
 <canvas id="lab"></canvas>
-<div id="find"><input id="q" type="search" autocomplete="off" placeholder="Chercher une ville, un village" aria-label="Chercher une ville ou un village" role="combobox" aria-expanded="false" aria-controls="res"><ul id="res" role="listbox" aria-label="Communes trouvées" hidden></ul></div>
+<div id="find"><input id="q" type="search" autocomplete="off" placeholder="Ville, village ou centrale" aria-label="Chercher une commune ou une centrale" role="combobox" aria-expanded="false" aria-controls="res"><ul id="res" role="listbox" aria-label="Résultats" hidden></ul></div>
 <div id="z"><button id="zin" aria-label="Zoomer">+</button><button id="zout" aria-label="Dézoomer">−</button><button id="z0" aria-label="Vue d’ensemble">⤢</button></div>
-<div id="tip"></div><div id="load" role="status">Chargement du réseau…</div></div>
+<section id="card" aria-live="polite" hidden></section><div id="tip"></div><div id="load" role="status">Chargement du réseau…</div></div>
 <aside><h1>Le réseau électrique à haute tension de la France</h1>
 <p>Les lignes 400 kV relient les centrales aux grandes villes et aux pays voisins. Le 225 kV répartit ensuite l’électricité dans les régions.</p>
 <div id="tog"></div>
+<h2>Centrales de plus de 1 MW</h2>
+<p class="s">Cliquez sur une centrale pour voir son état et sa production. Les plus petites apparaissent en zoomant.</p>
+<div id="fil"></div>
+<h2><label for="etat">État des centrales</label></h2>
+<select id="etat"><option value="">Tous les états</option><option value="p">En service, avec production</option><option value="s">En service, sans production sur 12 mois</option><option value="x">En service, production non communiquée</option><option value="r">En retrait provisoire</option></select>
+<div class="et" id="leg"></div>
+<table><thead><tr><th>Filière</th><th>Sites</th><th>GW</th><th>TWh sur 12 mois</th></tr></thead><tbody id="tab"></tbody></table>
+<p class="s" style="margin-top:10px">Situation au 31 octobre 2026. « En service » est l’état administratif du registre : une centrale en service peut être arrêtée aujourd’hui pour maintenance.</p>
 <h2><label for="reg">Longueur des circuits, fin 2025</label></h2>
 <select id="reg"></select><p class="big" id="tot"></p><div id="bars"></div>
 <h2>Ce que la carte ne montre pas</h2>
 <p class="s">Les tracés 45, 63 et 90 kV ne sont pas disponibles dans les sources utilisées : leur longueur est donnée par département. Le réseau de distribution (Enedis et régies, 20 kV et 400 V), les réseaux propres à la Corse et l’outre-mer sont absents. La liaison Savoie-Piémont vers l’Italie manque aussi dans la source.</p>
 <h2>Sources</h2>
-<p class="s">Tracés et postes : © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), via <a href="https://zenodo.org/records/23896564">PyPSA-Eur 0.8</a>, novembre 2026 ; 150 kV : <a href="https://zenodo.org/records/18712831">extraction de février 2026</a>. Longueurs : <a href="https://odre.opendatasoft.com/explore/dataset/longueur-departement-circuit-file-pylone/">RTE, ODRÉ</a>. Centrales : powerplantmatching. Communes et populations : Etalab et Insee ; positions : GeoNames (CC BY 4.0) ou, pour la plupart des villages, centre du territoire communal. Fonds : france-geojson, Natural Earth. Tracés simplifiés, à ne pas utiliser pour des travaux près des lignes.</p>
+<p class="s">Tracés et postes : © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), via <a href="https://zenodo.org/records/23896564">PyPSA-Eur 0.8</a>, novembre 2026 ; 150 kV : <a href="https://zenodo.org/records/18712831">extraction de février 2026</a>. Longueurs : <a href="https://odre.opendatasoft.com/explore/dataset/longueur-departement-circuit-file-pylone/">RTE, ODRÉ</a>. Centrales : <a href="https://odre.opendatasoft.com/explore/dataset/registre-national-installation-production-stockage-electricite-agrege/">registre national, ODRÉ</a>, au 31 octobre 2026, placées au centre de leur commune sauf mention contraire ; sites nucléaires et quelques barrages : powerplantmatching. Communes et populations : Etalab et Insee ; positions : GeoNames (CC BY 4.0) ou, pour la plupart des villages, centre du territoire communal. Fonds : france-geojson, Natural Earth. Tracés simplifiés, à ne pas utiliser pour des travaux près des lignes.</p>
 </aside></main>
 <script src="d3.min.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),nf=new Intl.NumberFormat('fr-FR'),svg=d3.select('#svg'),g=svg.append('g');
-const T=[['400','400 kV','--v400','--w:4px',1],['225','225 kV','--v225','--w:2px',1],['150','150 kV','--v150','--w:2px',1],['d','Courant continu (liaisons sous-marines et Espagne)','--dc','--w:3px;--st:dashed',1],['s','Postes 400 kV (et 225 kV en zoomant)','--v400','',1,'dot'],['n','Centrales nucléaires','--nuc','',1,'dot'],['v','Villes et villages (zoomez pour tous les voir)','--ink','',1,'dot pt'],['p','Longueur du réseau 45 à 90 kV par département','--den','',0,'sq']];
+const T=[['400','400 kV','--v400','--w:4px',1],['225','225 kV','--v225','--w:2px',1],['150','150 kV','--v150','--w:2px',1],['d','Courant continu (liaisons sous-marines et Espagne)','--dc','--w:3px;--st:dashed',1],['s','Postes 400 kV (et 225 kV en zoomant)','--v400','',1,'dot'],['v','Villes et villages (zoomez pour tous les voir)','--ink','',1,'dot pt'],['p','Longueur du réseau 45 à 90 kV par département','--den','',0,'sq']];
+const F={n:['Nucléaire','Nucléaire','--nuc','N'],h:['Hydraulique','Hydraulique','--hy','H'],t:['Thermique non renouvelable','Gaz, fioul, charbon','--th','T'],e:['Eolien','Éolien','--eo','E'],s:['Solaire','Solaire','--so','S'],b:['Bioénergies','Bioénergies','--bi','B'],k:['Stockage non hydraulique','Batteries','--sto','K'],a:['Autre','Marées, géothermie, autres','--au','A']};
+const FK=q=>Object.keys(F).find(k=>F[k][0]===q)||'a';
+const ET={p:'En service, avec production',s:'En service, sans production sur 12 mois',x:'En service, production non communiquée',r:'En retrait provisoire (à l’arrêt)'};
+$('fil').innerHTML=Object.entries(F).map(([k,[,n,c,l]])=>`<label class="t"><input type="checkbox" id="t-${k==='n'?'n':'f'+k}" checked><b style="--c:var(${c})">${l}</b>${n}</label>`).join('');
+const IC={p:'<circle cx="11" cy="11" r="8" fill="currentColor"/>',s:'<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="3"/>',x:'<circle cx="11" cy="11" r="8" fill="currentColor" opacity=".4"/>',r:'<path d="M4 4L18 18M18 4L4 18" stroke="currentColor" stroke-width="4"/>'};
+$('leg').innerHTML=Object.keys(ET).map(k=>`<svg viewBox="0 0 22 22" aria-hidden="true">${IC[k]}</svg><span>${ET[k]}</span><span id="c-${k}"></span>`).join('');
 $('tog').innerHTML=T.map(([k,n,c,w,o,q])=>`<label class="t"><input type="checkbox" id="t-${k}" ${o?'checked':''}><i class="${q||''}" style="--c:var(${c});${w}"></i>${n}</label>`).join('');
 // nom, lon, lat, GW nets, réacteurs, côté de l'étiquette
 const NUC=[['Tricastin',4.7311,44.3311,3.8,4,-1],['Saint-Laurent',1.5783,47.7197,1.9,2,-1],['Saint-Alban',4.7554,45.4043,2.8,2,-1],['Penly',1.2107,49.9764,2.8,2,1],['Paluel',.6354,49.8582,5.5,4,-1],['Gravelines',2.1332,51.0141,5.7,6,1],['Golfech',.8443,44.106,2.7,2,-1],['Dampierre',2.5185,47.7321,3.7,4,1],['Cruas',4.7546,44.6325,3.8,4,1],['Civaux',.6582,46.4555,3.1,2,1],['Chooz',4.7872,50.0901,3.1,2,-1],['Chinon',.1656,47.2254,3.8,4,-1],['Cattenom',6.2169,49.416,5.4,4,-1],['Bugey',5.2706,45.7973,3.7,4,1],['Blayais',-.6932,45.256,3.8,4,-1],['Belleville',2.875,47.5103,2.7,2,1],['Nogent',3.5181,48.5171,2.7,2,1],['Flamanville',-1.8823,49.5366,4.4,3,-1]];
@@ -75,14 +96,12 @@ const layer=n=>g.append('g').attr('class',n);
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 let tr=d3.zoomIdentity,towns=[],sel=null,raf=0;
 let k=1,W=800,H=800,cur='France',regs={},box={};
-const zoom=d3.zoom().scaleExtent([.3,150]).on('zoom',e=>{tr=e.transform;ask();g.attr('transform',e.transform);if(e.transform.k!==k){k=e.transform.k;scale()}});
+const zoom=d3.zoom().scaleExtent([.3,150]).on('zoom',e=>{if(e.sourceEvent===null)tip();tr=e.transform;ask();g.attr('transform',e.transform);if(e.transform.k!==k){k=e.transform.k;scale()}});
 svg.call(zoom).on('dblclick.zoom',null);
 function scale(){
   const f=k/base();
   g.selectAll('.s circle').attr('r',d=>(d.v==='400'?2.6:1.8)*Math.min(1.8,Math.sqrt(f))/k).attr('stroke-width',1.3/k);
   g.selectAll('.s .low').attr('display',f>2.5?null:'none');
-  g.selectAll('.n circle').attr('r',6/k).attr('stroke-width',3/k);
-  g.selectAll('.n text').attr('font-size',13/k).attr('stroke-width',4/k).attr('dx',d=>d[5]*10/k).attr('dy',4.5/k).attr('display',W<560&&f<1.6?'none':null);
 }
 const base=()=>{const b=box.France;return b?.94*Math.min(W/(b[2]-b[0]),H/(b[3]-b[1])):1};
 function go(n,ms){const b=box[n];if(!b)return;const s=.94*Math.min(W/(b[2]-b[0]),H/(b[3]-b[1]));
@@ -104,7 +123,8 @@ function labels(){
   const near=(b,fn)=>{for(let i=Math.floor(b[0]/cell);i<=Math.floor(b[2]/cell);i++)for(let j=Math.floor(b[1]/cell);j<=Math.floor(b[3]/cell);j++)if(fn(i+','+j))return true;return false};
   const put=b=>{near(b,q=>{grid.has(q)?grid.get(q).push(b):grid.set(q,[b])})};
   const busy=b=>near(b,q=>(grid.get(q)||[]).some(a=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]));
-  if($('t-n').checked)for(const d of NUC){const[x,y]=tr.apply(proj([d[1],d[2]])),w=W<560&&f<1.6?0:d[0].length*8+12;put(d[5]>0?[x-9,y-10,x+9+w,y+10]:[x-9-w,y-10,x+9,y+10])}
+  plants(c,f,col,land);
+  if($('t-n').checked&&['','p'].includes($('etat').value))for(const d of NUC){const[x,y]=tr.apply(proj([d[1],d[2]])),z=!(W<560&&f<1.6),w=z?d[0].length*8+12:0;nuke(c,d,x,y,z,ink,land,col('--nuc'),mark);put(d[5]>0?[x-9,y-10,x+9+w,y+10]:[x-9-w,y-10,x+9,y+10])}
   const pad=f<2?26:f<5?14:f<12?7:3,min=f<1.5?(W<560?250000:90000):f<2.5?30000:f<4?10000:f<7?2500:f<12?400:0,dots=f>=6;
   c.textBaseline='middle';c.lineJoin='round';
   const draw=(t,s,force)=>{const x=t.x*tr.k+tr.x,y=t.y*tr.k+tr.y;if(x<-20||y<-10||x>W+20||y>H+10)return;
@@ -119,24 +139,77 @@ function labels(){
   if(sel)draw(sel,16,true);
   for(const t of towns){if(t===sel)continue;if(!dots&&t.p<min)break;draw(t,t.p>100000?15:t.p>10000?14:13)}
 }
+function nuke(c,d,x,y,z,ink,land,nuc,mark){
+  c.beginPath();c.arc(x,y,8.5,0,7);c.fillStyle=nuc;c.fill();c.strokeStyle=land;c.lineWidth=1.5;c.stroke();
+  c.textBaseline='middle';c.textAlign='center';c.font='800 11px Overpass,sans-serif';c.fillStyle=land;c.fillText('N',x,y+1);
+  if(d.o&&d.o===open){c.beginPath();c.arc(x,y,13,0,7);c.strokeStyle=mark;c.lineWidth=3;c.stroke()}
+  if(z){c.font='600 13px Overpass,sans-serif';c.textAlign=d[5]>0?'left':'right';c.lineJoin='round';c.strokeStyle=land;c.lineWidth=4;c.strokeText(d[0],x+d[5]*12,y);c.fillStyle=ink;c.fillText(d[0],x+d[5]*12,y)}
+  c.textAlign='start';if(d.o)seen.push([x,y,9,d.o]);
+}
+let P=[],seen=[],open=null;
+// Disque plein : a produit ; anneau : sans production ; pâle : non communiqué ; croix : en retrait.
+function plants(c,f,col,land){
+  seen=[];const min=f<1.5?(W<560?250:100):f<2.5?40:f<4?12:f<7?5:0,et=$('etat').value,on={},cl={};
+  for(const k in F){on[k]=k!=='n'&&$('t-f'+k).checked;cl[k]=col(F[k][2])}
+  c.textAlign='center';c.textBaseline='middle';
+  for(let i=P.length-1;i>=0;i--){const o=P[i];if(!on[o.k]||(et?o.e!==et||f<4&&o.mw<min/4&&et==='p':o.mw<min)&&o!==open)continue;
+    const d=9*Math.sqrt(o.i)*Math.min(1,f/6),x=o.X*tr.k+tr.x+d*Math.cos(o.i*2.4),y=o.Y*tr.k+tr.y+d*Math.sin(o.i*2.4),r=Math.min(13,3+Math.sqrt(o.mw)/3.2)*(f<1.5?.85:1);
+    if(x<-15||y<-15||x>W+15||y>H+15)continue;
+    seen.push([x,y,r,o]);c.beginPath();
+    if(o.e==='r'){const q=Math.max(4,r*.75);c.moveTo(x-q,y-q);c.lineTo(x+q,y+q);c.moveTo(x+q,y-q);c.lineTo(x-q,y+q);c.strokeStyle=land;c.lineWidth=6;c.stroke();c.strokeStyle=cl[o.k];c.lineWidth=3;c.stroke();continue}
+    c.arc(x,y,r,0,7);
+    if(o.e==='s'){c.fillStyle=land;c.fill();c.strokeStyle=cl[o.k];c.lineWidth=2;c.stroke()}
+    else{c.fillStyle=land;c.fill();c.globalAlpha=o.e==='x'?.4:1;c.fillStyle=cl[o.k];c.fill();c.globalAlpha=1;c.strokeStyle=land;c.lineWidth=1;c.stroke()}
+    if(r>=6.5&&o.e!=='s'){c.fillStyle=land;c.font='800 '+Math.round(r*1.3)+'px Overpass,sans-serif';c.fillText(F[o.k][3],x,y+1)}
+    if(o===open){c.beginPath();c.arc(x,y,r+4,0,7);c.strokeStyle=cl.k;c.lineWidth=3;c.stroke()}
+  }
+  c.textAlign='start';
+}
+const hitP=e=>{const[x,y]=d3.pointer(e,$('map')),pad=e.pointerType==='touch'?12:3;let b=null,m=1e9;for(const[a,q,r,o]of seen){const d=Math.hypot(a-x,q-y)-r;if(d<pad&&d<m){m=d;b=o}}return b};
+const dec=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}),nomP=o=>o.n||(o.k==='n'?'Centrale':'Installation')+' au nom confidentiel';
+const twh=v=>v==null?'non communiquée':v>=1000?dec.format(v/1000)+' TWh':v>0&&v<.1?'moins de 0,1 GWh':dec.format(v)+' GWh';
+// Taux d'utilisation : énergie sur 12 mois rapportée à la pleine puissance ; sans objet pour les sites de moins d'un an et les batteries.
+const taux=(mw,gwh,d)=>gwh==null||!mw||d&&d>'2025-10-31'?null:Math.min(100,gwh/mw/8.76*100);
+const pc=v=>v>0&&v<1?'<1 %':Math.round(v)+' %';
+const jour=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+function el(t,s,c){const e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e}
+function card(o){
+  open=o;const B=$('card');B.hidden=!o;ask();if(!o)return;
+  const x=el('button','×');x.setAttribute('aria-label','Fermer');x.onclick=()=>card(null);
+  const dl=el('dl'),row=(a,b)=>{if(b)dl.append(el('dt',a),el('dd',b))},q=taux(o.mw,o.gwh,o.d);
+  row('État',ET[o.e]);row('Puissance',dec.format(o.mw)+' MW');row('Production sur 12 mois',twh(o.gwh));
+  if(q!=null&&o.k!=='k'&&o.e!=='r')row('Taux d’utilisation',pc(q));
+  if(o.d)row('Mise en service',jour(o.d));row('Commune',`${o.c} (${o.dep})`);row('Raccordement',o.kv);
+  B.replaceChildren(x,el('h2',nomP(o)),el('p',[F[o.k][0]==='Autre'?o.f:F[o.k][1],...o.t.filter(t=>o.k!=='n')].join(', '),'s'),dl);
+  if(o.u){B.append(el('p',o.k==='n'?'Taux d’utilisation par réacteur sur 12 mois':'Taux d’utilisation par groupe sur 12 mois','s'));B.lastChild.style.margin='14px 0 0';
+    for(const[n,mw,gwh,e,d]of o.u){const w=el('div',null,'gr'),t=taux(mw,gwh,d);w.append(el('span',(o.k==='n'?'Réacteur ':'Groupe ')+n));
+      if(e==='r'||t==null)w.append(el('span',e==='r'?'en retrait provisoire':d>'2025-10-31'?'en service depuis moins d’un an':'non communiqué','no'));
+      else{const s=el('span'),i=el('i');i.style.width=Math.max(1,t)+'%';i.style.setProperty('--c',`var(${F[o.k][2]})`);s.append(i);w.append(s,el('span',pc(t)))}B.append(w)}}
+  if(!o.x&&o.k!=='n')B.append(el('p','Position : centre de la commune.','s'));
+  B.scrollTop=0;
+}
+const M=$('map');
+M.addEventListener('pointermove',e=>{if(!svg.node().contains(e.target))return;const o=hitP(e);svg.style('cursor',o?'pointer':null);if(o){e.stopPropagation();g.select('.hl').attr('d',null);tip(e,`${nomP(o)}\n${F[o.k][1]}, ${dec.format(o.mw)} MW\n${ET[o.e]}`);M.p=1}else if(M.p){M.p=0;tip()}},true);
+M.addEventListener('click',e=>{if(!svg.node().contains(e.target))return;const o=hitP(e);if(o){tip();card(o)}});
+$('fil').onchange=$('etat').onchange=()=>show();
 let found=[],pick=-1;
 function find(){
   const q=clean($('q').value);found=[];pick=0;
-  if(q.length>1){const a=[],b=[],c=[];for(const t of towns){if(t.s===q)a.push(t);else if(t.s.startsWith(q))b.push(t);else if(c.length<8&&t.s.includes(' '+q))c.push(t)}found=[...a,...b,...c].slice(0,W<560?5:8)}
+  if(q.length>1){const a=[],b=[],c=[];for(const t of towns){if(t.s===q)a.push(t);else if(t.s.startsWith(q))b.push(t);else if(c.length<8&&t.s.includes(' '+q))c.push(t)}const m=W<560?5:8,v=P.filter(o=>o.s&&(' '+o.s).includes(' '+q)).slice(0,3);found=[...[...a,...b,...c].slice(0,m-v.length),...v]}
   list(q.length>1);
 }
 function list(open){
-  $('res').replaceChildren(...found.map((t,i)=>{const l=document.createElement('li'),s=document.createElement('small');l.id='res-'+i;l.setAttribute('role','option');l.setAttribute('aria-selected',i===pick);l.textContent=t.n;s.textContent=`${deps[t.d]||t.d} (${t.d}), ${nf.format(t.p)} habitant${t.p>1?'s':''}`;l.append(s);l.onpointerdown=e=>e.preventDefault();l.onclick=()=>choose(t);return l}));
-  if(open&&!found.length){const l=document.createElement('li');l.textContent=towns.length?'Aucune commune trouvée':'Chargement des communes…';$('res').append(l)}
+  $('res').replaceChildren(...found.map((t,i)=>{const l=document.createElement('li'),s=document.createElement('small');l.id='res-'+i;l.setAttribute('role','option');l.setAttribute('aria-selected',i===pick);l.textContent=t.n;s.textContent=t.k?`Centrale, ${F[t.k][1].toLowerCase()}, ${dec.format(t.mw)} MW (${t.dep})`:`${deps[t.d]||t.d} (${t.d}), ${nf.format(t.p)} habitant${t.p>1?'s':''}`;l.append(s);l.onpointerdown=e=>e.preventDefault();l.onclick=()=>choose(t);return l}));
+  if(open&&!found.length){const l=document.createElement('li');l.textContent=towns.length?'Aucun résultat':'Chargement des communes…';$('res').append(l)}
   $('res').hidden=!open;$('q').setAttribute('aria-expanded',open);
   if(open&&found.length)$('q').setAttribute('aria-activedescendant','res-'+pick);else $('q').removeAttribute('aria-activedescendant');
 }
-function choose(t){sel=t;$('q').value=t.n;list(false);const s=base()*14,z=d3.zoomIdentity.translate(W/2-s*t.x,H/2-s*t.y).scale(s);
+function choose(t){tip();const c=!!t.k;sel=c?null:t;$('q').value=t.n;list(false);if(c){const b=$(t.k==='n'?'t-n':'t-f'+t.k);b.checked=true;$('etat').value='';show();card(t)}const s=base()*14,z=d3.zoomIdentity.translate(W/2-s*(c?t.X:t.x),H/(c?3:2)-s*(c?t.Y:t.y)).scale(s);
   (matchMedia('(prefers-reduced-motion:reduce)').matches?svg:svg.transition().duration(900)).call(zoom.transform,z);ask()}
 const clean=s=>norm(s.replace(/œ/gi,'oe')).replace(/[^a-z0-9]+/g,' ').trim().replace(/^st /,'saint ').replace(/^ste /,'sainte ');
 const deps={};
 $('q').oninput=()=>{if(!$('q').value){sel=null;ask()}find()};
-$('q').onfocus=()=>{if($('q').value&&!sel)find()};
+$('q').onfocus=()=>{if($('q').value&&!sel&&!open)find()};
 $('q').onblur=()=>list(false);
 $('q').onkeydown=e=>{if(e.key==='Escape')return list(false);if($('res').hidden||!found.length)return;
   if(e.key==='Enter'){e.preventDefault();choose(found[pick])}
@@ -157,9 +230,6 @@ fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(D=>{
   for(const v of['225','150','400'])hit('L'+v,L.filter(d=>d.v===v),d=>`Ligne ${d.v} kV${d.x?' vers '+PAYS[d.x]:''}\n${nf.format(d.km)} km, ${d.n} circuit${d.n>1?'s':''}${d.u?'\nSouterraine':''}`);
   hit('Ld',dd,d=>`${DCN[d.id]||'Liaison à courant continu'}\n${d.v} kV continu, ${nf.format(d.mw)} MW\n${nf.format(d.km)} km`);
   layer('s Ls').selectAll('circle').data(by('s').filter(d=>d.v!=='150')).join('circle').attr('class',d=>d.v==='400'?'':'low').attr('cx',d=>proj(d.g)[0]).attr('cy',d=>proj(d.g)[1]).attr('fill','var(--land)').attr('stroke',d=>d.v==='400'?'var(--v400)':'var(--v225)').attr('pointer-events','none');
-  const n=layer('n Ln').selectAll('g').data(NUC).join('g').attr('transform',d=>`translate(${proj([d[1],d[2]])})`);
-  n.append('circle').attr('fill','var(--land)').attr('stroke','var(--nuc)').on('pointermove',(e,d)=>tip(e,`Centrale de ${d[0]}\n${d[4]} réacteurs, environ ${nf.format(d[3])} GW`)).on('pointerleave',()=>tip());
-  n.append('text').text(d=>d[0]).attr('text-anchor',d=>d[5]>0?'start':'end');
   for(const r of by('r')){const v=Object.values(r.km);regs[norm(r.name)]={km:r.km,sum:d3.sum(v),max:d3.max(v)}}
   for(const r of R){box[r.name]=bounds(r.geo);box.France=bounds(r.geo,box.France)}
   for(const q of['France',...R.map(r=>r.name).sort((a,b)=>a.localeCompare(b,'fr'))])$('reg').add(new Option(q==='France'?'France entière':q,q));
@@ -167,6 +237,13 @@ fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(D=>{
   let w0=W;const ro=new ResizeObserver(()=>{size();if(W!==w0){w0=W;go(cur)}scale()});ro.observe($('map'));
   document.fonts?.ready.then(ask);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',ask);
   const mo=new MutationObserver(ask);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  fetch('centrales.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(C=>{
+    const at={},S={},n={p:0,s:0,x:0,r:0};
+    P=C;for(const o of C){o.k=FK(o.f);const q=proj(o.g),i=o.g.join();o.X=q[0];o.Y=q[1];o.i=o.x||o.k==='n'?0:at[i]=(at[i]??-1)+1;o.s=o.n&&clean(o.n);n[o.e]++;const s=S[o.k]??=[0,0,0];s[0]++;s[1]+=o.mw/1e3;s[2]+=(o.gwh||0)/1e3;
+      if(o.k==='n'){const d=d3.least(NUC,d=>Math.hypot(d[1]-o.g[0],d[2]-o.g[1]));d.o=o;const v=proj([d[1],d[2]]);o.X=v[0];o.Y=v[1]}}
+    for(const k in n)$('c-'+k).textContent=nf.format(n[k]);
+    $('tab').innerHTML=Object.keys(F).filter(k=>S[k]).map(k=>`<tr><td>${F[k][1]}</td><td>${nf.format(S[k][0])}</td><td>${dec.format(S[k][1])}</td><td>${dec.format(S[k][2])}</td></tr>`).join('');ask();
+  }).catch(()=>{$('tab').innerHTML='<tr><td colspan="4">Centrales non chargées. Rechargez la page.</td></tr>'});
   fetch('communes.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(C=>{towns=C.map(([n,d,p,x,y])=>{const q=proj([x,y]);return{n,d,p,x:q[0],y:q[1],s:clean(n)}});ask();if(document.activeElement===$('q'))find()}).catch(()=>{$('q').disabled=true;$('q').placeholder='Communes non chargées'});
 }).catch(()=>{$('load').textContent='Les données n’ont pas pu être chargées. Rechargez la page.'});
 $('reg').onchange=e=>{cur=e.target.value;stats();go(cur,700)};

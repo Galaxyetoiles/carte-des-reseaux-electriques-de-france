@@ -49,7 +49,7 @@ for n,x,y in geonames(d+'/cities.pbf'):G[norm(n)].append((x,y))
 # Communes rétablies ou créées, absentes du fond : on part d'une commune déléguée,
 # sinon du centre de la commune dont elles sont issues.
 issues={'14666':'14712','85165':'85084','85212':'85084','15031':'15141','15035':'15141','15047':'15141','15171':'15141'}
-rows=[];src=collections.Counter();loin=[]
+pos={};rows=[];src=collections.Counter();loin=[]
 for c in C:
     k=c['code']
     if c['type']!='commune-actuelle' or k[:2] in('97','98'):continue
@@ -64,7 +64,13 @@ for c in C:
         p=q[1:];how='GeoNames'
         if q[0]>8:loin.append((c['nom'],round(q[0])))
     if how=='approché':print('approché',k,c['nom'])
+    pos[k]=[round(p[0],4),round(p[1],4)]
     src[how]+=1;rows.append([c['nom'],c['departement'],c['population'],round(p[0],3),round(p[1],3)])
+# Anciennes communes et arrondissements : position de la commune actuelle (utilisé par centrales.py).
+for c in C:
+    k=c.get('chefLieu') or c.get('commune')
+    if c['code'] not in pos and k in pos:pos[c['code']]=pos[k]
+json.dump(pos,open(d+'/positions.json','w'))
 rows.sort(key=lambda r:-r[2])
 open(out,'w').write('[\n'+',\n'.join(json.dumps(r,ensure_ascii=False,separators=(',',':')) for r in rows)+'\n]\n')
 print(len(rows),dict(src),'écarts > 8 km :',loin)
