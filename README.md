@@ -18,8 +18,9 @@ Puis ouvrir http://localhost:8000.
 - `data.json` : données générées (un enregistrement par ligne)
 - `communes.json` : nom, département, population, longitude, latitude de chaque commune
 - `centrales.json` : centrales de plus de 1 MW, avec puissance, état et production sur 12 mois
+- `postes.json` : postes sources (nom, tension, position approximative) ; `communes.json` et `centrales.json` y renvoient par leur rang
 - `d3.min.js` : D3 7.9.0 (licence ISC)
-- `outils/telecharger.sh` : télécharge les sources et relance `outils/build.py` (`data.json`), `outils/communes.py` (`communes.json`) et `outils/centrales.py` (`centrales.json`)
+- `outils/telecharger.sh` : télécharge les sources et relance `outils/build.py` (`data.json`), `outils/communes.py` (`communes.json`), `outils/desserte.py` (`postes.json` et liens commune – poste) et `outils/centrales.py` (`centrales.json`)
 
 La position et l'étiquette des centrales nucléaires sont saisies dans `index.html`.
 
@@ -30,6 +31,10 @@ La position et l'étiquette des centrales nucléaires sont saisies dans `index.h
 - Centrales : [registre national des installations de production et de stockage](https://odre.opendatasoft.com/explore/dataset/registre-national-installation-production-stockage-electricite-agrege/), ODRÉ, Licence Ouverte 2.0, au 31 octobre 2026 ; quelques positions : powerplantmatching
 - Communes et populations : `@etalab/decoupage-administratif` ; positions : GeoNames (CC BY 4.0, via `all-the-cities`), sinon centre du territoire communal
 - Fonds de carte : france-geojson, Natural Earth (world-atlas)
+
+## Quel poste alimente quelle commune ?
+
+Le lien est constaté quand une installation de la commune, raccordée en HTA ou BT, dépend du poste dans le registre national (21 759 communes). Sinon il est estimé d'après les 5 communes liées les plus proches (12 621 communes, 94 % de réussite sur des communes connues). Une centrale n'alimente jamais une commune en particulier : l'électricité se mélange dans le réseau.
 
 ## Limites
 

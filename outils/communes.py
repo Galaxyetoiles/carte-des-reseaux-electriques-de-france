@@ -65,12 +65,13 @@ for c in C:
         if q[0]>8:loin.append((c['nom'],round(q[0])))
     if how=='approché':print('approché',k,c['nom'])
     pos[k]=[round(p[0],4),round(p[1],4)]
-    src[how]+=1;rows.append([c['nom'],c['departement'],c['population'],round(p[0],3),round(p[1],3)])
+    src[how]+=1;rows.append([k,c['nom'],c['departement'],c['population'],round(p[0],3),round(p[1],3)])
 # Anciennes communes et arrondissements : position de la commune actuelle (utilisé par centrales.py).
 for c in C:
     k=c.get('chefLieu') or c.get('commune')
     if c['code'] not in pos and k in pos:pos[c['code']]=pos[k]
 json.dump(pos,open(d+'/positions.json','w'))
-rows.sort(key=lambda r:-r[2])
+rows.sort(key=lambda r:-r[3])
+json.dump([r.pop(0) for r in rows],open(d+'/codes.json','w'))
 open(out,'w').write('[\n'+',\n'.join(json.dumps(r,ensure_ascii=False,separators=(',',':')) for r in rows)+'\n]\n')
 print(len(rows),dict(src),'écarts > 8 km :',loin)
